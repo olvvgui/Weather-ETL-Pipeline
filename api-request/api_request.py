@@ -2,16 +2,18 @@ import os
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
 
-api_key = os.getenv("WEATHERSTACK_API_KEY")
-city = "Goiania"
-
-api_url = f"http://api.weatherstack.com/current"
-params = {"access_key": api_key, "query": city}
 
 
 def fetch_data():
+    
+    load_dotenv()
+    api_key = os.getenv("WEATHERSTACK_API_KEY")
+    
+    city = "Goiania"
+    api_url = "http://api.weatherstack.com/current"
+    params = {"access_key": api_key, "query": city}
+    
     try:
         response = requests.get(api_url, params=params)
         response.raise_for_status()
@@ -22,7 +24,7 @@ def fetch_data():
         raise
 
 
-def mock_fech_data():
+def mock_fetch_data():
     mock = {
         "request": {
             "type": "City",
