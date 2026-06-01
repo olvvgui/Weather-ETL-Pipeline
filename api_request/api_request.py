@@ -3,8 +3,6 @@ import requests
 from dotenv import load_dotenv
 
 
-
-
 def fetch_data():
     
     load_dotenv()

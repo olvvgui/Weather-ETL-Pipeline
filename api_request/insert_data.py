@@ -2,7 +2,6 @@ from api_request import mock_fetch_data
 
 import os
 from dotenv import load_dotenv
-
 import psycopg2
 from psycopg2 import sql
 
@@ -108,6 +107,7 @@ def insert_data(conn, data):
 
 
 def main():
+    print ("OIIIII")
     try:
         conn = connect_to_db()
         data = mock_fetch_data()
@@ -122,3 +122,7 @@ def main():
         if "conn" in locals():
             conn.close()
             print("Database connection closed.")
+
+
+if __name__ == "__main__":
+    main()
