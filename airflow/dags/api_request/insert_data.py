@@ -1,5 +1,5 @@
-from api_request import mock_fetch_data
-
+#from .api_request import mock_fetch_data
+from .api_request import fetch_data
 import os
 from dotenv import load_dotenv
 import psycopg2
@@ -12,16 +12,17 @@ SCHEMA = "dev"
 def connect_to_db():
     print("Connecting to the POSTGRES database.")
 
-    load_dotenv()
-
-    db_name = os.getenv("POSTGRES_DB")
-    db_user = os.getenv("POSTGRES_USER")
-    db_password = os.getenv("POSTGRES_PASSWORD")
+    # Busca as variáveis injetadas pelo container (com fallback para os nomes antigos caso rode local)
+    db_name = os.getenv("DB_NAME", os.getenv("POSTGRES_DB"))
+    db_user = os.getenv("DB_USER", os.getenv("POSTGRES_USER"))
+    db_password = os.getenv("DB_PASSWORD", os.getenv("POSTGRES_PASSWORD"))
+    db_host = os.getenv("DB_HOST", "db") 
+    db_port = os.getenv("DB_PORT", "5432")
 
     try:
         conn = psycopg2.connect(
-            host="localhost",
-            port=5000,
+            host= db_host,
+            port=db_port,
             dbname=db_name,
             user=db_user,
             password=db_password,
@@ -34,13 +35,22 @@ def connect_to_db():
 
 
 def create_table(conn):
-
     print("Creating table if not exists")
+    
+  
+    cursor = conn.cursor()
+
+ 
+    try:
+        cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA};")
+        conn.commit() 
+        print(f"Schema '{SCHEMA}' verificado/criado com sucesso.")
+    except psycopg2.Error as e:
+        conn.rollback() 
+        print(f"Schema {SCHEMA} já deve existir ou está sendo criado. Ignorando erro: {e}")
+
 
     try:
-        cursor = conn.cursor()
-        cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA};")
-
         query = sql.SQL("""
                 CREATE TABLE IF NOT EXISTS {table} (
                 id SERIAL PRIMARY KEY,
@@ -50,22 +60,26 @@ def create_table(conn):
                 time TIMESTAMP,
                 weather_description TEXT,
                 wind_speed FLOAT,   
-                inserted_at TIMESTAMP DEFAULT NOW(),
+                inserted_at TIMESTAMPZ DEFAULT NOW(),
                 utc_offset TEXT
             );
         """).format(table=sql.Identifier(SCHEMA, RAW_TABLE))
+        
         cursor.execute(query)
-
         conn.commit()
         print("Table created!!!")
 
     except psycopg2.Error as e:
+        conn.rollback()
         print(f"An error occurred while creating the table: {e}")
         raise
-
+    finally:
+       
+        cursor.close()
 
 def insert_data(conn, data):
     print("Inserting data into the database")
+    print(f"ESTRUTURA REAL DA API: {data}")
     try:
         location = data["location"]
         weather = data["current"]
@@ -110,7 +124,12 @@ def main():
     print ("OIIIII")
     try:
         conn = connect_to_db()
+        data = fetch_data()
+        print("FETCH")
+        """
         data = mock_fetch_data()
+        print("MOCK")
+        """
 
         create_table(conn)
         insert_data(conn, data)

@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 
 def fetch_data():
     
-    load_dotenv()
-    api_key = os.getenv("WEATHERSTACK_API_KEY")
+
+    api_key = os.getenv("WEATHER_API_KEY")
     
     city = "Goiania"
     api_url = "http://api.weatherstack.com/current"
