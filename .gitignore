@@ -13,3 +13,4 @@ commands.txt
 .vscode/
 
 *.log
+database.session.sql
